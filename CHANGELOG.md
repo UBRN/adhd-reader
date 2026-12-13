@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.4
+
+- Headings are left as written. Some screens drew the bold inside a heading as literal `**` marks.
+
 ## 1.1.3
 
 - Passes the stricter plugin check of current Claude Code releases (2.1.323 and newer), and still loads on 2.1.289.

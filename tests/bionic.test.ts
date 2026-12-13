@@ -750,6 +750,25 @@ test('speed: no quadratic cases, ordinary replies are quick', () => {
   expect(timed(reply)).toBeLessThan(100)
 })
 
+test('headings stay as written: some surfaces draw bold inside a heading as literal stars', () => {
+  for (const heading of [
+    '## 3. En el móvil otra vez: importar la clave',
+    '# Title words',
+    '###### Deep title words ##',
+    '> ## Quoted title words',
+    '- ## Listed title words',
+    'Setext title words\n===',
+    'Setext title words\nover two lines\n---',
+  ])
+    expect(bionic(heading, 3)).toBe(heading)
+  // The text around a heading is still bolded.
+  expect(bionic('Intro words\n\n## Title words\n\nBody words', 3)).toBe('**Int**ro **wor**ds\n\n## Title words\n\n**Bo**dy **wor**ds')
+  expect(bionic('Body words\n\n---\n\nMore words', 3)).toBe('**Bo**dy **wor**ds\n\n---\n\n**Mo**re **wor**ds')
+  // An underline outside the quote or list does not make a heading of the text inside it.
+  expect(bionic('> Body words\n===', 3)).toBe('> **Bo**dy **wor**ds\n===')
+  expect(bionic('- Body words\n---', 3)).toBe('- **Bo**dy **wor**ds\n---')
+})
+
 test('a crowd of link-like text does not wear out the link scan', () => {
   // Thousands of `](` in one paragraph used to use up a scan budget, after which a real link lost its protection.
   const crowded = ']('.repeat(15000) + ' see [link](docs "Some title") words'

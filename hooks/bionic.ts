@@ -5,10 +5,10 @@
 // the input plus whole `**` pairs, and bolding it again changes nothing.
 //
 // A block pass reads the lines the way a CommonMark reader does and yields the
-// inline scopes: paragraphs, headings and tables. An inline pass then marks what
-// each scope must keep as written and bolds the words that are left. Bold only
-// goes around a word bounded by whitespace or punctuation, so each new pair can
-// only ever match itself.
+// inline scopes: paragraphs and tables; headings stay as written. An inline pass
+// then marks what each scope must keep as written and bolds the words that are
+// left. Bold only goes around a word bounded by whitespace or punctuation, so
+// each new pair can only ever match itself.
 
 const DEFAULT_LEVEL = 3
 // Share of a word to bold and the longest bold run in graphemes, per level.
@@ -214,7 +214,7 @@ class BlockReader {
     // A paragraph takes lazy continuation lines; marked lets raw HTML take them too.
     if (!continued && (leaf?.kind === 'raw' || leaf?.kind === 'paragraph') && isLazyContinuation(line, pos)) {
       const indent = indentWidth(line, pos)
-      if (leaf.kind === 'raw' || this.paragraphTakes(leaf, line.slice(pos + indent), indent, contentFrom(pos))) return
+      if (leaf.kind === 'raw' || this.paragraphTakes(leaf, line.slice(pos + indent), indent, contentFrom(pos), true)) return
     }
     if (leaf && leaf.kind !== 'paragraph') {
       if (continued && this.rawLeafTakes(leaf, line, pos)) return
@@ -287,7 +287,7 @@ class BlockReader {
     const fence = openingFence(body)
     const html = htmlBlock(body)
     if (fence) this.leaf = { kind: 'fence', marker: fence[0]!, length: fence.length }
-    else if (ATX_HEADING.test(body)) this.scopes.push({ lines: [content], table: -1, held: [], open: false })
+    else if (ATX_HEADING.test(body)) return // headings stay as written: some surfaces draw bold in them as literal stars
     else if (THEMATIC_BREAK.test(body)) return
     else if (html >= 0) {
       const end = HTML_BLOCKS[html]![1]
@@ -300,7 +300,7 @@ class BlockReader {
   }
 
   /** Whether the open paragraph or table takes the line; when it does not, it ends. */
-  private paragraphTakes(leaf: Paragraph, body: string, indent: number, content: Span): boolean {
+  private paragraphTakes(leaf: Paragraph, body: string, indent: number, content: Span, lazy = false): boolean {
     const blockStart = indent < 4 && startsLeaf(body)
     if (leaf.table >= 0) {
       if (indent < 4 && !blockStart) {
@@ -312,7 +312,9 @@ class BlockReader {
       this.continueParagraph(leaf, body, content)
       return true
     }
-    this.endParagraph()
+    // An underline in the paragraph's own container makes it a heading, which stays as written.
+    if (!lazy && leaf.table < 0 && indent < 4 && SETEXT_UNDERLINE.test(body)) this.leaf = null
+    else this.endParagraph()
     return false
   }
 
