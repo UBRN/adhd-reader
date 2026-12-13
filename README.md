@@ -1,5 +1,7 @@
 # ADHD Reader
 
+> **This plugin has moved to [ADHD Reader Plus](https://github.com/UBRN/adhd-reader-plus).** This repository is archived and gets no more updates. Uninstall ADHD Reader in `/plugin`, then follow the install steps there.
+
 Bolds the first letters of each word in Claude's replies so text is easier to scan.
 
 ## Install
