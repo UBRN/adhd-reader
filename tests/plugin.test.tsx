@@ -1,10 +1,10 @@
 import { expect, test } from 'claude-code/testing'
 import type { On } from 'claude-code'
 
-import { bionic } from '../hooks/bionic.ts'
-import { layout, width } from '../hooks/register.tsx'
-import { MESSAGES, cells, fromName } from '../hooks/i18n.ts'
-import type { Lang } from '../hooks/i18n.ts'
+import { bionic } from '../hooks/bionic.js'
+import { layout, width } from '../hooks/register.js'
+import { MESSAGES, cells, fromName } from '../hooks/i18n.js'
+import type { Lang } from '../hooks/i18n.js'
 
 const PLUGIN = 'adhd-reader'
 const SURFACES = ['terminal', 'desktop'] as const
@@ -89,7 +89,7 @@ function paint(node: Drawn | string, mark = ''): string {
 
 // Our row of the band, the first line; the band beneath is the next.
 async function row(ui: any, mark = '') {
-  return paint(await ui.drawn(), mark).split('\n')[0]
+  return paint(await ui.drawn(), mark).split('\n')[0] ?? ''
 }
 
 const describe = ($: any, command: string) =>
@@ -191,7 +191,7 @@ test('language detection helpers', () => {
 })
 
 test('names and codes in English and natively, any case or accent', () => {
-  const table: Record<string, string[]> = {
+  const table: Record<Lang, string[]> = {
     en: ['English', 'english', 'ENGLISH', 'en', 'en-US', 'EN'],
     tr: ['Turkish', 'turkish', 'Türkçe', 'TURKCE', 'turkce', 'Turkce', 'tr', 'tr-TR', 'TR'],
     es: ['Spanish', 'Español', 'espanol', 'ESPAÑOL', 'es', 'es-MX'],
@@ -221,11 +221,11 @@ test('all nine tables: same keys, no empty strings, placeholders kept, no long d
     const table = MESSAGES[lang] as Record<string, string>
     expect(Object.keys(table).sort()).toEqual(keys)
     for (const key of keys) {
-      const text = table[key]
+      const text = table[key] ?? ''
       expect(text.trim().length).toBeGreaterThan(0)
       expect(text.includes('\u2014')).toBe(false)
       const holes = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort()
-      expect(holes(text)).toEqual(holes((MESSAGES.en as Record<string, string>)[key]))
+      expect(holes(text)).toEqual(holes((MESSAGES.en as Record<string, string>)[key] ?? ''))
     }
   }
 })
@@ -350,7 +350,7 @@ test('invalid arguments say what was wrong and change nothing', async ($, on) =>
     ['on\n\toff', 'on off'],
     ['x'.repeat(200), `${'x'.repeat(20)}…`],
     ['強'.repeat(200), `${'強'.repeat(10)}…`],
-  ]) {
+  ] as [string, string][]) {
     await run($, args)
     expect(w.toasts.at(-2)).toBe(`"${echoed}" is not an option. Levels are 1 (light) to 5 (strongest).`)
   }
@@ -472,7 +472,7 @@ test('preview: dim, its bold heads only weighted, different at every level', asy
   for (const level of [1, 2, 3, 4, 5]) {
     await run($, String(level))
     const ui = await band($, 'terminal')
-    const preview = ((await ui.drawn()) as any).children[0].children.at(-1)
+    const preview = (await ui.find({ key: 'preview' })) as any
     expect(preview.props.key).toBe('preview')
     expect(preview.children[0].props.dimColor).toBe(true)
     seen.add(paint(preview, '*'))

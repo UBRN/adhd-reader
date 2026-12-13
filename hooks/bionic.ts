@@ -24,7 +24,7 @@ const SHORT_BOLD = [
 
 // The engine drops a rewritten message above 1e5 characters; stay below it.
 const MAX_OUTPUT = 95_000
-const CACHE_ENTRIES = 64
+const CACHE_ENTRIES = 256
 const CACHE_CHARS = 1_200_000
 // Replies streaming at once that each keep their read paragraphs.
 const MEMOS = 4

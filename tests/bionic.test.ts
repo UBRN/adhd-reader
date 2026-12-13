@@ -1,5 +1,5 @@
 import { expect, test } from 'claude-code/testing'
-import { bionic, transform } from '../hooks/bionic.ts'
+import { bionic, transform } from '../hooks/bionic.js'
 
 const LEVELS = [1, 2, 3, 4, 5]
 
@@ -757,7 +757,7 @@ test('a crowd of link-like text does not wear out the link scan', () => {
 
 test('the cache returns what a fresh run would, also once it is full', () => {
   // More replies than the cache holds, each asked for twice: a miss, then a hit.
-  const texts = Array.from({ length: 100 }, (_, i) => `Reply number ${i}: some plain words here.`)
+  const texts = Array.from({ length: 300 }, (_, i) => `Reply number ${i}: some plain words here.`)
   for (const text of [...texts, ...texts]) {
     expect(bionic(text, 3)).toBe(transform(text, 3))
     expect(bionic(text, 3)).toBe(transform(text, 3))

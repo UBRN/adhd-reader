@@ -2,9 +2,9 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import type { AdhdReaderLevel, AdhdReaderSettings } from '../types'
-import { bionic } from './bionic.ts'
-import { MESSAGES, cells, fmt, fromName, normalize } from './i18n.ts'
-import type { Messages } from './i18n.ts'
+import { bionic } from './bionic.js'
+import { MESSAGES, cells, fmt, fromName, normalize } from './i18n.js'
+import type { Messages } from './i18n.js'
 
 const COMMAND = 'adhd-reader'
 const ALIAS = 'okuma' // Turkish name, listed only when the interface is Turkish
@@ -37,8 +37,9 @@ type Action =
   | { kind: 'level'; level: AdhdReaderLevel }
 
 // One table for every language, matched after `normalize`.
-const WORDS = new Map<string, Action['kind']>()
-const words = (kind: Action['kind'], list: string) => list.split(' ').forEach(w => WORDS.set(normalize(w), kind))
+type Word = Exclude<Action['kind'], 'level'>
+const WORDS = new Map<string, Word>()
+const words = (kind: Word, list: string) => list.split(' ').forEach(w => WORDS.set(normalize(w), kind))
 words('on', 'on ac aç an ein activar activer ligar вкл включить オン 有効 开 开启 打开')
 words('off', 'off kapat aus desactivar désactiver desligar выкл выключить オフ 無効 关 关闭')
 words('toggle', 'toggle değiştir umschalten alternar basculer переключить 切替 切换')
@@ -198,7 +199,7 @@ export const register: Register = (on, options) => {
           )}
           {preview === undefined ? null : (
             <Box key="preview">
-              <Text dimColor>{bionic(preview, value.level).split('**').map((part, i) => (i % 2 ? <Text key={i} bold>{part}</Text> : part))}</Text>
+              <Text dimColor>{bionic(preview, value.level).split('**').map((part, i) => (i % 2 ? <Text key={String(i)} bold>{part}</Text> : part))}</Text>
             </Box>
           )}
         </Box>

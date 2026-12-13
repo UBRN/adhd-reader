@@ -259,7 +259,7 @@ export function fromName(text: unknown): Lang | undefined {
   // A locale tag such as `pt-BR`, `zh_CN`, `de_DE.UTF-8` or `tr`, already lowercased.
   const tag = /^([a-z]{2,3})((?:[_-][a-z0-9]{2,8})*)(?:[.@].*)?$/.exec(name)
   if (!tag) return undefined
-  const [, base, rest] = tag
+  const [, base = '', rest = ''] = tag
   if (base === 'pt') return 'pt-BR'
   if (base === 'zh') return /[_-](tw|hk|mo|hant)\b/.test(rest) ? undefined : 'zh-Hans'
   return base in MESSAGES ? (base as Lang) : undefined

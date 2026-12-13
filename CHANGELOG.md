@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.3
+
+- Passes the stricter plugin check of current Claude Code releases (2.1.323 and newer), and still loads on 2.1.289.
+- Long conversations redraw from the cache: up to 256 finished replies are kept instead of 64, within the same memory budget.
+
 ## 1.1.2
 
 - Loads again on Claude Code 2.1.289: 1.1.1 failed that version's check of the hooks module.
