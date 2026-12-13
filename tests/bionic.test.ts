@@ -689,21 +689,25 @@ test('every prefix of a reply streaming in is safe', () => {
   }
 })
 
-test('a reply streaming in gives what a fresh read of each piece gives', () => {
+// Thousands of transforms: about 3 s on current Claude Code test runners, more on shared CI machines.
+test('a reply streaming in gives what a fresh read of each piece gives', { timeoutMs: 30_000 }, () => {
   const fixtures = [...EXACT.map(([input]) => input), ...Object.values(ADVERSARIAL)]
+  // One expect at the end: thousands of them cost more than the work on current test runners.
+  const wrong: string[] = []
+  const check = (prefix: string) => {
+    if (bionic(prefix, 3) !== transform(prefix, 3)) wrong.push(prefix)
+  }
   // Each fixture streams in on its own, then all of them as one long reply.
   for (const reply of fixtures) {
-    for (let end = 1; end <= reply.length; end++) {
-      const prefix = reply.slice(0, end)
-      expect(bionic(prefix, 3)).toBe(transform(prefix, 3))
-    }
+    for (let end = 1; end <= reply.length; end++) check(reply.slice(0, end))
   }
   // Two replies streaming at once, as subagents do.
   const long = fixtures.join('\n\n')
   const other = fixtures.toReversed().join('\n\n')
   for (let end = 1; end <= long.length; end += 100 + (end % 61)) {
-    for (const prefix of [long.slice(0, end), other.slice(0, end)]) expect(bionic(prefix, 3)).toBe(transform(prefix, 3))
+    for (const prefix of [long.slice(0, end), other.slice(0, end)]) check(prefix)
   }
+  expect(wrong).toEqual([])
 })
 
 test('size limits: oversized input comes back as given, output stays under the cap', () => {
